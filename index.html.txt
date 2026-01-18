@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Caja Patagonia</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:#0f172a;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#e5e7eb;
+}
+
+.card{
+  background:#020617;
+  padding:30px;
+  width:700px;
+  border-radius:14px;
+  box-shadow:0 15px 40px rgba(0,0,0,.6);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:25px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+label{
+  font-size:13px;
+  color:#cbd5f5;
+  margin-bottom:5px;
+  display:block;
+}
+
+input,select{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  background:#1e293b;
+  color:#fff;
+}
+
+.full{
+  grid-column:1 / -1;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#4f46e5;
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+button:hover{
+  background:#4338ca;
+}
+
+.hidden{display:none;}
+
+.info{
+  background:#1e293b;
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:15px;
+  font-size:14px;
+}
+
+.total{
+  background:#111827;
+  text-align:center;
+  padding:12px;
+  border-radius:8px;
+  font-weight:700;
+}
+
+.internos{
+  font-size:12px;
+  margin-top:10px;
+  border-top:1px solid #1e293b;
+  padding-top:8px;
+}
+
+@media(max-width:760px){
+  .card{width:95%;}
+  .grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- APERTURA -->
+<div class="card" id="apertura">
+<h2>Apertura de Caja</h2>
+
+<div class="grid">
+  <div>
+    <label>Turno</label>
+    <select id="turno">
+      <option>Mañana</option>
+      <option>Tarde</option>
+      <option>Noche</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Responsable</label>
+    <select id="responsable">
+      <option>Lucas</option>
+      <option>Andy</option>
+      <option>Maty</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Fichas iniciales</label>
+    <input type="number" id="fichasIniciales">
+  </div>
+
+  <div>
+    <label>Billetera virtual inicial</label>
+    <input type="number" id="billeteraInicial">
+  </div>
+
+  <div class="full">
+    <button onclick="abrirCaja()">Abrir Caja</button>
+  </div>
+</div>
+</div>
+
+<!-- CIERRE -->
+<div class="card hidden" id="cierre">
+<h2>Cierre de Caja</h2>
+
+<div class="info">
+<b>Turno:</b> <span id="cierreTurno"></span><br>
+<b>Responsable:</b> <span id="cierreResponsable"></span>
+</div>
+
+<div class="grid">
+
+  <div><label>Bonos</label><input type="number"></div>
+  <div><label>Depósitos</label><input type="number"></div>
+
+  <div><label>Movimientos</label><input type="number"></div>
+  <div><label>Fichas finales</label><input type="number"></div>
+
+  <div><label>Saldo final billetera</label><input type="number"></div>
+  <div></div>
+
+  <!-- BLOQUE IZQUIERDO -->
+  <div>
+    <label>Premios (total)</label>
+    <div class="total" id="totalPremios">$ 0</div>
+
+    <label style="margin-top:12px">Registrar Premio</label>
+    <input type="number" id="premioInput">
+    <button onclick="agregarPremio()">Agregar premio</button>
+  </div>
+
+  <!-- BLOQUE DERECHO (MISMA ALTURA) -->
+  <div>
+    <label>Movimientos internos</label>
+    <input type="text" id="internoNombre" placeholder="Nombre">
+
+    <label style="margin-top:12px">Monto</label>
+    <input type="number" id="internoMonto">
+    <button onclick="agregarMovimientoInterno()">Agregar movimiento</button>
+  </div>
+
+  <div class="full internos" id="listaInternos"></div>
+
+  <div class="full">
+    <button onclick="cerrarCaja()">Cerrar Caja</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+let totalPremios=0,turnoGuardado="",responsableGuardado="";
+
+function abrirCaja(){
+ if(!confirm("¿Abrir caja?"))return;
+
+ turnoGuardado=turno.value;
+ responsableGuardado=responsable.value;
+
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF();
+ const f=new Date();
+
+ doc.text("CAJA APERTURA PATAGONIA",20,20);
+ doc.text(`Fecha: ${f.toLocaleString()}`,20,35);
+ doc.text(`Turno: ${turnoGuardado}`,20,50);
+ doc.text(`Responsable: ${responsableGuardado}`,20,58);
+ doc.text(`Fichas iniciales: $${fichasIniciales.value}`,20,70);
+ doc.text(`Billetera inicial: $${billeteraInicial.value}`,20,78);
+
+ doc.save("Caja Apertura Patagonia.pdf");
+
+ apertura.classList.add("hidden");
+ cierre.classList.remove("hidden");
+
+ cierreTurno.textContent=turnoGuardado;
+ cierreResponsable.textContent=responsableGuardado;
+}
+
+function agregarPremio(){
+ const v=parseFloat(premioInput.value);
+ if(!v||v<=0)return;
+
+ totalPremios+=v;
+ document.getElementById("totalPremios").textContent=`$ ${totalPremios}`;
+ premioInput.value="";
+}
+
+function agregarMovimientoInterno(){
+ if(!internoNombre.value||!internoMonto.value)return;
+
+ const d=document.createElement("div");
+ d.textContent=`• ${internoNombre.value} — $${internoMonto.value}`;
+ listaInternos.appendChild(d);
+
+ internoNombre.value="";
+ internoMonto.value="";
+}
+
+function cerrarCaja(){
+ alert("Cierre de caja registrado");
+}
+</script>
+
+</body>
+</html>
